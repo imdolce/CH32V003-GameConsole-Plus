@@ -34,6 +34,8 @@ Revised from **[wagiminator/CH32V003-GameConsole](https://github.com/wagiminator
 
 The custom 3D-printable enclosure is available in both [`cad/shell.step`](cad/shell.step) and [`cad/shell.stl`](cad/shell.stl).
 
+Use 2x M3x5mm screws to mount the board to the #d printed shell.
+
 ### Video Showcase
 
 | Assembly & Install Guide | Working Console Showcase |
