@@ -82,6 +82,7 @@ void VarResetNewLevel(SPACE *space);
 // ===================================================================================
 int main(void) {
   // Setup
+  DLY_ms(500);
   JOY_init();
 
   // Loop

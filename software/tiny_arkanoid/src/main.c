@@ -65,6 +65,7 @@ void ResetBall(GROUPE *VAR);
 // ===================================================================================
 int main(void) {
 // Setup
+  DLY_ms(500);
   JOY_init();
 
 // Loop

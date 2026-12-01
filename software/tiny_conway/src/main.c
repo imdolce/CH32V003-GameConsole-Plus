@@ -155,6 +155,7 @@ int main(void) {
   GAME_init();                            // setup start screen
 
   // Init OLED
+  DLY_ms(500);                            // wait for OLED power-on reset
   I2C_init();                             // initialize I2C first
   I2C_start(OLED_ADDR);                   // start transmission to OLED
   I2C_write(OLED_CMD_MODE);               // set command mode

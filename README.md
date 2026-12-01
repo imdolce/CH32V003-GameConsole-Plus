@@ -1,230 +1,273 @@
-# CH32V003 RISC-V Mini Game Console
-Mini Game Console utilizing the CH32V003J4M6 ultra-cheap (10 cents by the time of writing) 32-bit RISC-V microcontroller, an SSD1306 128x64 pixels OLED display and CR/LIR2032 coin cell battery holder.
+# CH32V003 Game Console Plus
 
-- Project Video (YouTube): https://youtu.be/1W7Z0BodhWk
-- PCB Design Files (EasyEDA): https://oshwlab.com/wagiminator/ch32v003j4m6-game-console
+![MCU](https://img.shields.io/badge/MCU-CH32V003J4M6-blue.svg)
+![Charger](https://img.shields.io/badge/Charger-IP2312_500mA-orange.svg)
+![Protection](https://img.shields.io/badge/Protection-DW01A_+_8205A-green.svg)
+![License](https://img.shields.io/badge/License-CC_BY--SA_3.0_%2F_GPL_v3-purple.svg)
 
-![GameConsole_pic1.jpg](documentation/GameConsole_pic1.jpg)
+**CH32V003 Game Console Plus** is an open-source, pocket-sized handheld game console powered by the ultra-low-cost **WCH CH32V003J4M6** 32-bit RISC-V microcontroller and a **0.96" 128×64 I2C OLED** display.
 
-# Hardware
-## Schematic
-![GameConsole_wiring.png](documentation/GameConsole_wiring.png)
+Revised from **[wagiminator/CH32V003-GameConsole](https://github.com/wagiminator/CH32V003-GameConsole)**, this "Plus" hardware revision replaces the original coin cell holder with a **rechargeable single-cell Li-ion / LiPo battery** system featuring a **USB Type-C IP2312 synchronous buck charger** (configured for **500 mA** charging, suitable for 500–800 mAh reused cells), **DW01A + 8205A** battery protection, an **AP2112K-3.3V** LDO regulator, configurable **OLED power pinout jumpers (`S1` / `S2`)**, and a **3D-printed shell**.
 
-## The CH32V003 Family of 32-bit RISC-V Microcontrollers
-The CH32V003 series is a collection of industrial-grade general-purpose microcontrollers that utilize the QingKe RISC-V2A core design supporting the RV32EC instruction set. These microcontrollers are equipped with various features such as a 48MHz system main frequency, 16KB flash, 2KB SRAM, 2.7V - 5.5V supply voltage support, a single-wire serial debug interface, low power consumption, and an ultra-small package. Additionally, the CH32V003 series includes a built-in set of components including a DMA controller, a 10-bit ADC, op-amp comparators, multiple timers, and standard communication interfaces such as USART, I2C, and SPI.
+> [!IMPORTANT]
+> If you are building or flashing firmware for this console, read the **[Software Fix: 500 ms OLED Startup Delay](#software-fix-500-ms-oled-startup-delay-ssd1306--ssd1315)** section below. The CH32V003 boots faster than many SSD1306 / SSD1315 OLED modules finish their internal Power-On Reset (POR), which causes a blank screen on cold boot unless a startup delay is included.
 
-## OLED Display
-A low-cost SSD1306 4-pin I2C 128x64 pixels 0.96-inch OLED module is used as the display device. Make sure to acquire one with the correct pinout!
+---
 
-## Buzzer Circuit
-Version 1.0 of the board controls the buzzer via a transistor. This increases the volume but can cause a voltage drop with weaker CR2032 3V batteries, potentially leading to a microcontroller brownout (this does not happen with the rechargeable LIR2032 3.6V batteries). Version 1.1 controls the buzzer directly through a low resistor, resulting in lower volume but preventing the brownout.
+## Hardware & CAD Showcase
 
-## Power Consumption
-The average current consumption of the Mini Game Console is about 10mA at 3.6V, as measured with the [Power Profiler Kit II](https://www.nordicsemi.com/Products/Development-hardware/Power-Profiler-Kit-2).
+### 3D PCB View
 
-## Building Instructions
-1. Take the Gerber files (the *zip* file inside the *hardware* folder) and upload them to a PCB (printed circuit board) manufacturer of your choice (e.g., [JLCPCB](https://jlcpcb.com/)). They will use these files to create the circuit board for your device and send it to you.
-2. Once you have the PCB, you can start soldering the components onto it. Use the BOM (bill of materials) and schematic as a guide to make sure everything is connected correctly. You can find the corresponding files in the *hardware* folder.
-3. Upload the firmware by following the instructions in the section after next (see below).
+| Front View | Back View |
+|:-:|:-:|
+| ![Front 3D Render](media/front-3d.png) | ![Back 3D Render](media/back-3d.png) |
 
-## 3D Printable Case
-1. Print the stl-files in the *3dprint* folder with your FDM Printer. Recommended settings: 0.2 mm layer height (0.1-0.15 mm for the buttons looks nicer), 3 perimeters, 20 % infill, PLA or PETG.
-2. Put the D-pad and the fire button into their holes from the inside of the top part (front plate down on the table).
-3. Put the PCB with the OLED facing down into the top part. The three corner pillars of the top part rest on the PCB around the mounting holes.
-4. Put the bottom part on. Its inner rim fits into the step of the top part's wall.
-5. Fasten everything with three **M2 x 12 countersunk screws** from the back. The screws cut their own thread into the 1.6 mm holes of the top part's pillars. Don't over-tighten them.
+### Fully Assembled Board
 
-![case_preview.png](3dprint/case_preview.png)
+| Assembled Board — Front | Assembled Board — Back *(v1.0 Prototype)* |
+|:-:|:-:|
+| ![Assembled Front](media/front-assembled.jpg) | ![Assembled Back](media/back-assembled.jpg) <br> *(v1.0 without HM1160, added a charge current program resistor to limit charge current for 3.7V 1000mAh cell used; resolved in v1.1)* |
 
-# Games
-## Tiny Invaders
-Tiny Invaders was originally developed by [Daniel Champagne](https://www.tinyjoypad.com/) for the ATtiny85. It is an adaptation of the classic game Space Invaders. The player controls a laser cannon that moves horizontally along the bottom of the screen. The objective is to defend the Earth from waves of descending alien invaders. The aliens move side to side, gradually descending towards the player, and the player's goal is to destroy them before they reach the bottom of the screen.
+### 3D Printable Enclosure & Media
 
-The player can shoot projectiles at the aliens and must strategically time their shots to hit the moving targets. As the game progresses, the aliens' movement becomes faster, making it more challenging to eliminate them. Additionally, the aliens periodically fire back at the player, creating a sense of urgency and adding to the gameplay difficulty.
+![CAD Shell Isometric View](media/cad-isometric-view.png)
 
-![GameConsole_invaders_1.png](documentation/GameConsole_invaders_1.png)
-![GameConsole_invaders_2.png](documentation/GameConsole_invaders_2.png)
+The custom 3D-printable enclosure is available in both [`cad/shell.step`](cad/shell.step) and [`cad/shell.stl`](cad/shell.stl).
 
-## Tiny Lander
-Tiny Lander was originally developed by [tscha70](https://github.com/tscha70/TinyLanderV1.0) for the ATtiny85. It is an adaptation of the classic game Lunar Lander that simulates the experience of piloting a spacecraft and landing it safely on the moon's surface. The objective of the game is to control the descent of the lunar lander module, adjusting the thrust and direction to ensure a smooth landing without crashing or running out of fuel. It requires careful maneuvering and precision to navigate the gravitational forces and terrain obstacles present on the moon.
+### Video Showcase
 
-![GameConsole_lander_1.png](documentation/GameConsole_lander_1.png)
-![GameConsole_lander_2.png](documentation/GameConsole_lander_2.png)
+| Assembly & Install Guide | Working Console Showcase |
+|:-:|:-:|
+| [![Assembly & Install Guide Preview](media/install-guide-preview.gif)](media/install-guide.mp4) | [![Console Showcase Preview](media/showcase-preview.gif)](media/showcase.mp4) |
 
-If you hold down the UP button on the start screen while pressing the fire button, the game will automatically start in a later level. On the other hand, if you hold down the DOWN button, you get 255 lives.
+---
 
-## Tiny Tris
-Tiny Tris was originally developed by [Daniel Champagne](https://www.tinyjoypad.com/) for the ATtiny85. It is an adaptation of the well-known game Tetris. The objective of Tetris is to manipulate and arrange the falling Tetriminos to create complete horizontal lines without any gaps. When a line is completed, it clears from the playfield, and the player earns points. As the game progresses, the Tetriminos fall faster, increasing the challenge. If the Tetriminos stack up and reach the top of the playfield, the game ends.
+## Key Features & Improvements
 
-![GameConsole_tris_1.png](documentation/GameConsole_tris_1.png)
-![GameConsole_tris_2.png](documentation/GameConsole_tris_2.png)
+- **Rechargeable Li-ion / LiPo Battery Support**: Replaces the original CR2032/LIR2032 coin cell with a  single-cell 3.7V 800-1000mAh lithium batteries (such as 500–800 mAh pouch or reused vape cells).
+- **USB Type-C Synchronous Buck Charging**: **Injoinic IP2312U** charging at **500mA**, supports both USB Type-A-to-C and Type-C-to-C cables.
+- **Integrated Battery Protection**: **DW01A** + **8205A** dual N-MOSFET protection circuit provides overcharge, over-discharge, overcurrent, and short-circuit protection.
+- **Regulated 3.3V System Rail**: **AP2112K-3.3TRG1** LDO provides 3.3V to the MCU, OLED, and buzzer, controlled by a power switch (`OFF / ON`).
+- **Universal OLED Power Pinout Jumpers**: Solder jumpers let you match both `GND-VCC-SCL-SDA` and `VCC-GND-SCL-SDA` 0.96" I2C OLED modules.
+- **3D-Printable Shell**: Custom-fitted enclosure available in [`cad/shell.step`](cad/shell.step) and [`cad/shell.stl`](cad/shell.stl).
 
-## Tiny Arkanoid
-Tiny Arkanoid was originally developed by [Daniel Champagne](https://www.tinyjoypad.com/) for the ATtiny85. It is an adaptation of the classic game Arkanoid. The player controls a paddle at the bottom of the screen and uses it to bounce a ball against a wall of bricks at the top.
+### Hardware Revision History
 
-The objective of the game is to destroy all the bricks by hitting them with the ball. Each brick that is hit will disappear, and the player earns points for each brick destroyed. The ball bounces off the walls and the paddle, and the player must maneuver the paddle to keep the ball in play and prevent it from falling off the bottom of the screen.
+| Revision | Date | Changelog |
+|:--------:|:----:|:----------|
+| **v1.0** | 2026-01-17 | Initial production release with rechargeable Li-ion support, DW01A + 8205A protection, IP2312 charger, and HM1160 battery indicator footprint. |
+| **v1.1** | 2026-11-30 | Removed unused HM1160 battery indicator section; added `R19` (`270 kΩ`) to set IP2312 charge current to **500 mA** (suitable for 500–800 mAh reused cells). |
 
-![GameConsole_arkanoid_1.png](documentation/GameConsole_arkanoid_1.png)
-![GameConsole_arkanoid_2.png](documentation/GameConsole_arkanoid_2.png)
+---
 
-## Tiny Pacman
-Tiny Pacman was originally developed by [Daniel Champagne](https://www.tinyjoypad.com/) for the ATtiny85. The player controls a round character called Pacman, who must navigate through a maze filled with pellets and various types of enemies, known as ghosts. The objective of the game is for Pacman to eat all the pellets in the maze while avoiding the ghosts.
+## Technical Specifications
 
-![GameConsole_pacman_1.png](documentation/GameConsole_pacman_1.png)
-![GameConsole_pacman_3.png](documentation/GameConsole_pacman_3.png)
+| Parameter                  | Specification                                                          |
+|:-------------------------- |:---------------------------------------------------------------------- |
+| **Microcontroller**        | WCH CH32V003J4M6 (SOP-8, 32-bit RISC-V QingKe V2A, 16 KB Flash, 2 KB SRAM) |
+| **Firmware Clock (`F_CPU`)** | 12 MHz (games) / 48 MHz (`tiny_conway`) via internal HSI               |
+| **Display**                | 0.96" 128×64 monochrome I2C OLED (`SSD1306` / `SSD1315`, addr `0x3C` / `0x78`) |
+| **PCB Dimensions**         | 36 × 54 mm, 1.6mm board thickness                                      |
+| **Charging Input**         | USB Type-C 6P (`5V` DC)                                                |
+| **Charger IC**             | Injoinic IP2312U_VSET                                                  |
+| **Battery Protection IC**  | DW01A  + 8205A dual N-MOSFET                               |
+| **3.3V Regulator**         | AP2112K-3.3TRG1                                                  |
+| **Battery Connector**      | `CN1` (`BX-XH2.54-2PZZ`, 2-pin 2.54 mm JST-XH)                         |
+| **Programming Interface**  | (`PRG`) 3-pin header (`3V3`, `DIO` / `PD1`, `GND`) for WCH-LinkE  |
+| **Audio**                  | `2.7 kHz` cylindrical buzzer (to reduce cost)                                           |
 
-## Tiny Doom
-Can it play Doom? Oh yes, it can! Tiny Doom is a small Doom-like first person shooter. Fight your way through three levels full of zombies, demons and a cacodemon, open the doors, pick up medkits and ammo, and find the blinking exit switch of each level.
+---
 
-![GameConsole_doom_1.png](documentation/GameConsole_doom_1.png)
-![GameConsole_doom_3.png](documentation/GameConsole_doom_3.png)
+## Pinout & Hardware Configuration
 
-## Tiny Boulder
-Tiny Boulder is a small Boulder Dash-like digging game. Dig your way through six scrolling caves, collect the required number of diamonds before the time runs out and escape through the exit. Watch out for falling boulders, fireflies and butterflies.
+### 1. MCU & Header Pinout
 
-![GameConsole_boulder_1.png](documentation/GameConsole_boulder_1.png)
-![GameConsole_boulder_2.png](documentation/GameConsole_boulder_2.png)
+| Header / Pin | Function | CH32V003J4M6 Pin | Notes |
+|:------------ |:-------- |:---------------- |:----- |
+| **`PRG` (`H7`) Pin 1** | `3V3` | Pin 4 (`VDD`) | 3.3V power rail |
+| **`PRG` (`H7`) Pin 2** | `DIO` | Pin 8 (`PD1/SWIO`) | Single-wire debug & programming |
+| **`PRG` (`H7`) Pin 3** | `GND` | Pin 2 (`VSS`) | System ground |
+| **Buzzer (`Q2` Gate)** | `BEEP` | Pin 1 (`PD6`) / `PA1` in `driver.h` | Note: SOP-8 package bonds `PD6`/`PA1` on Pin 1 |
+| **Action Button (`SW5`)** | `ACT` | Pin 3 (`PA2`) | Active-low, internal pull-up |
+| **OLED I2C Data** | `SDA` | Pin 5 (`PC1`) | 400 kHz I2C |
+| **OLED I2C Clock** | `SCL` | Pin 6 (`PC2`) | 400 kHz I2C |
+| **D-Pad Ladder** | `PAD` | Pin 7 (`PC4`) | Analog ADC input (`UP`, `DOWN`, `LEFT`, `RIGHT`) |
 
-## Tiny Bubble
-Tiny Bubble is a small Bubble Bobble-like platform game. You are a little dragon who blows bubbles. Catch the monsters in bubbles, then burst the bubbles to defeat them and collect the fruit they leave behind. Clear all monsters to reach the next round, but hurry: after a while the monsters get angry, and then the invincible skull comes for you.
 
-![GameConsole_bubble_1.png](documentation/GameConsole_bubble_1.png)
-![GameConsole_bubble_2.png](documentation/GameConsole_bubble_2.png)
+---
 
-## Tiny Karate
-Tiny Karate is a small International Karate-like fighting game. You (white) fight against the computer (black) in front of a mountain and a pagoda. Score points with punches and kicks, block or dodge the attacks of your opponent and earn a new belt with every won bout.
+### 2. OLED Power Pinout Selection (`S1` / `S2`)
 
-![GameConsole_karate_1.png](documentation/GameConsole_karate_1.png)
-![GameConsole_karate_2.png](documentation/GameConsole_karate_2.png)
+![OLED Jumper Shorting Guide](media/short-guide.png)
 
-## Tiny Run
-Tiny Run is a small Out Run-like racing game. Race your convertible along the coast, through the desert, the mountains and the city. Reach the checkpoint at the end of each stage before the time runs out. At each checkpoint the road forks, and the road you take decides the next stage. Five stages in a row bring you to the goal.
+0.96" I2C OLED modules are manufactured with two incompatible power pin orders (`GND-VCC-SCL-SDA` vs. `VCC-GND-SCL-SDA`). Configure solder jumpers **`S1`** and **`S2`** on the back of the PCB **before** powering the board.
 
-![GameConsole_run_1.png](documentation/GameConsole_run_1.png)
-![GameConsole_run_3.png](documentation/GameConsole_run_3.png)
+For most OLED modules on the market, shorting the pins as the image above, denoted in red rectangles, would power the OLED.
 
-## Tiny Shooter
-Tiny Shooter is a small horizontally scrolling shoot'em up game. Fly through open space, over hills and through narrow caves, shoot down waves of enemies, collect power capsules for a stronger gun and defeat the guardian at the end of each stage. Every stage is faster and more crowded than the one before.
+| OLED Module Pinout *(Left → Right on Front)* | `S1` Jumper (`OLED+`) | `S2` Jumper (`OLED-`) | Notes |
+|:-------------------------------------------- |:---------------------:|:---------------------:|:------|
+| **`GND` — `VCC` — `SCL` — `SDA`** *(Standard, shown above)* | Bridge **Middle + Bottom** (`3V3`) | Bridge **Top + Middle** (`GND`) | Matches `media/short-guide.png` and `media/front-assembled.jpg`. |
+| **`VCC` — `GND` — `SCL` — `SDA`** *(Reversed Power)* | Bridge **Top + Middle** (`GND`) | Bridge **Middle + Bottom** (`3V3`) | Swaps power polarity on pins 1 & 2 of `U8`. |
 
-![GameConsole_shooter_1.png](documentation/GameConsole_shooter_1.png)
-![GameConsole_shooter_3.png](documentation/GameConsole_shooter_3.png)
+> [!WARNING]
+> DO NOT BRIDGE ALL OF THE 3 PADS.
 
-## Tiny Sisters
-Tiny Sisters is a small Giana Sisters/Super Mario Bros-like jump'n'run game. Run and jump through sixteen scrolling levels: meadows, hills, caves, lakes, forests, the sky and castles. Jump on owls, beetles, frogs, bees and fish, but beware of the spiky hedgehogs. Bump your head against the bonus blocks to get diamonds. The magic wheel turns the sister into a punk who can smash bricks, the dream orb lets her throw bouncing dream bubbles. Reach the exit gate of each level before the time runs out, and defeat the owl king at the end of each castle.
+---
 
-![GameConsole_sisters_1.png](documentation/GameConsole_sisters_1.png)
-![GameConsole_sisters_3.png](documentation/GameConsole_sisters_3.png)
+### 3. Gamepad Analog Resistor Ladder
 
-## Tiny Blaster
-Tiny Blaster is a small vertically scrolling shoot'em up in the style of Xenon II: Megablast. Fly through five stages with canyons and rock walls and fight drones, weavers, divers, chasers, wall turrets, spinners, asteroids and capsule pods, and finally the big guardian at the end of each stage. Collect the credit bubbles of destroyed enemies and spend them in the weapon shop before each stage: gun power-ups, side shots, rear shots, homing missiles, laser, cannon, wing drones, the orbiting electro ball, speed-ups, autofire, energy refill, extra lives and the mighty Nashwan power, which gives you all weapons for a short time. Capsules dropped by pods contain weapons, energy or Nashwan power as well. After the fifth stage, the game starts over with tougher enemies.
+The four directional buttons (`SW1`–`SW4`) share a single ADC pin (`PC4`) via `R9` (`2 kΩ` pulldown to `GND`):
 
-![GameConsole_blaster_1.png](documentation/GameConsole_blaster_1.png)
-![GameConsole_blaster_2.png](documentation/GameConsole_blaster_2.png)
+| Button | Designator | Series Resistor | Expected ADC Value *(10-bit)* |
+|:------ |:----------:|:---------------:|:-----------------------------:|
+| **RIGHT** | `SW4` | `R8` (`20 kΩ`) | ~90 |
+| **UP** | `SW1` | `R5` (`8.2 kΩ`) | ~197 |
+| **DOWN** | `SW2` | `R6` (`3.9 kΩ`) | ~346 |
+| **LEFT** | `SW3` | `R7` (`2 kΩ`) | ~511 |
+| **ACT** | `SW5` | Digital (`PA2`) | Active-Low (`0`) |
 
-## Tiny Hurrican
-Tiny Hurrican is a small run'n'gun game in the style of Turrican. Explore six large levels in three worlds - caves, a technical base and an alien hive - that scroll in all directions. Fight walkers, hoppers, soldiers, flyers, droppers, homing eyes, wall turrets, generators and giant walkers, and defeat the guardian at the end of each world. Shoot the power blocks to get the multiple shot, the laser or the rebound shot (each with three power levels), energy, a shield, extra lives, power lines and gyroscope wheels. Hold the fire button to use the rotatable lightning beam, roll through narrow tunnels as a gyroscope wheel and release the power lines to clear the screen. Invisible blocks, breakable walls and hidden tunnels lead to secret rooms full of diamonds. Reach the exit before the time runs out.
+---
 
-![GameConsole_hurrican_1.png](documentation/GameConsole_hurrican_1.png)
-![GameConsole_hurrican_2.png](documentation/GameConsole_hurrican_2.png)
+### 4. Charging Status LEDs (`IP2312`)
 
-## Tiny RPG
-A small open-world action RPG developed by [Sergey Smirnov](https://github.com/fatalists/CH32V003-TinyRPG). The game is inspired by the Dark Souls series, Elden Ring, Ragnarok Online and Dota 2. Defeat Malenia, who waits at the far end of Valhalla, north of the snowfield. She is by far the strongest creature in the world. Two other bosses guard caves in the desert and the snowfield. They are optional, but the gear they drop makes the road to Malenia a lot shorter.
+| `LED6` (Red) | `LED7` (Blue) | Charger State |
+|:------------:|:-------------:|:--------------|
+| **ON** | **OFF** | **Charging** (`500 mA`) |
+| **OFF** | **ON** | **Charge Complete** |
 
-![GameConsole_rpg_1.png](documentation/GameConsole_rpg_1.png)
-![GameConsole_rpg_2.png](documentation/GameConsole_rpg_2.png)
+---
 
-# Compiling and Uploading Firmware
-## Programming and Debugging Device
-To program the CH32V003 microcontroller, you will need a special programming device which utilizes the proprietary single-wire serial debug interface (SDI). The [WCH-LinkE](http://www.wch-ic.com/products/WCH-Link.html) (pay attention to the "E" in the name) is a suitable device for this purpose and can be purchased commercially for around $4. This debugging tool is not only compatible with the CH32V003 but also with other WCH RISC-V and ARM-based microcontrollers.
+## Software & Flashing
 
-![CH32V003_wch-linke.jpg](https://raw.githubusercontent.com/wagiminator/Development-Boards/main/CH32V003F4P6_DevBoard/documentation/CH32V003_wch-linke.jpg)
+The [`software/`](software/) directory includes six games plus a joypad calibration utility:
 
-To use the WCH-LinkE on Linux, you need to grant access permissions beforehand by executing the following commands:
+| Folder | Description | Clock (`F_CPU`) | Cold-Boot Delay (`DLY_ms(500)`) |
+|:------ |:----------- |:---------------:|:-------------------------------:|
+| [`software/tiny_arkanoid`](software/tiny_arkanoid) | Brick breaker arcade game | 12 MHz | Included |
+| [`software/tiny_conway`](software/tiny_conway) | Conway's Game of Life (DMA I2C) | 48 MHz | Included |
+| [`software/tiny_invaders`](software/tiny_invaders) | Space Invaders clone | 12 MHz | Included |
+| [`software/tiny_lander`](software/tiny_lander) | Lunar Lander game | 12 MHz | Included |
+| [`software/tiny_pacman`](software/tiny_pacman) | Pac-Man clone | 12 MHz | Included |
+| [`software/tiny_tris`](software/tiny_tris) | Tetris clone | 12 MHz | Included |
+| [`software/calibrator`](software/calibrator) | Joypad ADC value diagnostic utility | 12 MHz | Excluded *(not a game)* |
+
+### Building & Flashing
+
+Connect a **WCH-LinkE** programmer to the 3-pin **`PRG` (`H7`)** header (`3V3`, `DIO`, `GND`) with `SW6` switched `OFF`:
+
+- **Using PlatformIO** (recommended on Windows/macOS/Linux):
+  ```bash
+  cd software/tiny_pacman
+  pio run --target upload
+  ```
+- **Using Makefile + `rvprog`** (Linux):
+  ```bash
+  cd software/tiny_pacman
+  make flash
+  ```
+- **Pre-compiled Binaries**: Ready-to-flash `.bin` and `.hex` files are located inside each project's `bin/` folder (e.g., [`software/tiny_pacman/bin/`](software/tiny_pacman/bin/)).
+
+---
+
+## Software Fix: 500 ms OLED Startup Delay (`SSD1306` / `SSD1315`)
+
+### The Problem
+
+When flashing the **original upstream firmware** from `wagiminator/CH32V003-GameConsole`, powering on the console via `SW6` from a cold state often leaves the **OLED screen completely blank**—the display appears unrecognized by the microcontroller. However, **quickly power cycling** the slide switch (`OFF` → `ON`) makes the console boot and render normally.
+
+### Root Cause
+
+This is a classic **fast-boot race condition** between the CH32V003 and the OLED controller's Power-On Reset (POR) sequence:
+
+1. **The CH32V003 Boots Almost Instantly**: Once `SW6` enables the `AP2112K-3.3` LDO, the CH32V003J4M6 exits reset and enters `main()` within a few milliseconds, immediately calling `JOY_init()` → `OLED_init()` → `I2C_start(0x78)`.
+2. **Blocking I2C Polling Hangs on NACK**: Both [`i2c_tx.c`](software/tiny_arkanoid/src/i2c_tx.c#L58-L64) and [`i2c_dma.c`](software/tiny_conway/src/i2c_dma.c#L59-L68) poll indefinitely for the slave `ADDR` ACK bit (`while(!I2C_checkEvent(I2C_ADDR_TRANSMITTED));` / `while(!(I2C1->STAR1 & I2C_STAR1_ADDR));`). If the OLED does not acknowledge address `0x78` (`0x3C << 1`), the MCU hangs forever in that loop.
+3. **SSD1306 vs. SSD1315 Power-On Reset Timing**:
+   - Many modern 0.96" I2C OLED modules sold as "SSD1306" actually ship with an **SSD1315** controller (a drop-in replacement with a higher ~688 kHz internal oscillator vs. ~370 kHz on SSD1306 and updated `VDD`/`VBAT` power-sequencing circuitry) or rely on an onboard RC network / voltage supervisor on the `RES#` pin.
+   - Both **SSD1306** and **SSD1315** require time after `VDD` rises for their internal POR circuit, oscillator, and internal DC-DC charge pump to stabilize (typically **100–200+ ms** depending on the module's `RES#` RC time constant and LDO ramp). Any I2C transaction sent during this window is ignored or **NACKed**, locking the CH32V003 in `I2C_start()`.
+4. **Why Quick Power Cycling Worked**: Flipping `SW6` `OFF` and back `ON` rapidly prevents the OLED module's decoupling and charge-pump capacitors from fully discharging (or keeps `RES#` above threshold while the MCU restarts cleanly), so the display finishes POR before the MCU sends `0x78` on the second boot.
+
+### The Fix
+
+Every game in `software/` (excluding [`calibrator`](software/calibrator/src/main.c), which is a diagnostic tool rather than a game) adds a **`500 ms` startup delay** (`DLY_ms(500);`) in `main.c` before initializing the OLED over I2C:
+
+```c
+// Example: software/tiny_pacman/src/main.c (also applied to tiny_arkanoid,
+// tiny_invaders, tiny_lander, and tiny_tris)
+int main(void) {
+  // Wait for SSD1306/SSD1315 OLED Power-On Reset (POR) to complete
+  DLY_ms(500);
+
+  // Setup
+  JOY_init();
+  ...
 ```
-echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="8010", MODE="666"' | sudo tee /etc/udev/rules.d/99-WCH-LinkE.rules
-echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="8012", MODE="666"' | sudo tee -a /etc/udev/rules.d/99-WCH-LinkE.rules
-sudo udevadm control --reload-rules
+
+For [`tiny_conway`](software/tiny_conway/src/main.c), which initializes I2C directly with DMA instead of `JOY_init()`, the delay is placed right before `I2C_init()`:
+
+```c
+  // Init OLED
+  DLY_ms(500);                            // wait for OLED power-on reset
+  I2C_init();                             // initialize I2C first
 ```
 
-On Windows, if you need to you can install the WinUSB driver over the WCH interface 1 using the [Zadig](https://zadig.akeo.ie/) tool.
+This `500 ms` margin comfortably covers both SSD1306 and SSD1315 modules across varying RC reset networks and battery voltages, guaranteeing reliable cold-boot initialization on the first power-on.
 
-To upload the firmware, you need to ensure that the Game Console is switched off or the battery is removed. Then, you should make the following connections to the WCH-LinkE:
+---
 
-```
-WCH-LinkE     GameConsole
-+-------+      +-------+
-|  SWDIO| <--> |DIO    |
-|    GND| ---> |GND    |
-|    3V3| ---> |VCC    |
-+-------+      +-------+
-```
+## Schematic, Gerber & BOM Files
 
-If the blue LED on the WCH-LinkE remains illuminated once it is connected to the USB port, it means that the device is currently in ARM mode and must be switched to RISC-V mode initially. There are a few ways to accomplish this:
-- You can utilize the Python command-line tool [rvprog](https://pypi.org/project/rvprog/) (with *-v* option).
-- Alternatively, you can select "WCH-LinkRV" in the software provided by WCH, such as MounRiver Studio or WCH-LinkUtility.
-- Another option is to hold down the ModeS button on the device while plugging it into the USB port.
+- **Schematic PNG**: [`schematic/SCH_game-console_1-P1_2026-12-01.png`](schematic/SCH_game-console_1-P1_2026-12-01.png)
+- **Schematic PDF**: [`schematic/SCH_game-console_2026-12-01.pdf`](schematic/SCH_game-console_2026-12-01.pdf)
+- **Gerber Files**: [`gerber/Gerber_game-console_2026-12-01.zip`](gerber/Gerber_game-console_2026-12-01.zip)
+- **Interactive BOM**: [`bom/InteractiveBOM_game-console_2026-12-1.html`](bom/InteractiveBOM_game-console_2026-12-1.html)
 
-More information can be found in the [WCH-Link User Manual](http://www.wch-ic.com/downloads/WCH-LinkUserManual_PDF.html).
+![CH32V003 Game Console Plus Schematic](schematic/SCH_game-console_1-P1_2026-12-01.png)
 
-## Uploading a Game using the Web App
-The easiest way to upload a game to the GameConsole is by using the [Web App](https://wagiminator.github.io/apps/gameconsole/). This only works in Chrome, Edge, or Opera browsers on a desktop PC. The prerequisites mentioned above regarding drivers or udev rules must be met.
+---
 
-![GameConsole_webapp.png](documentation/GameConsole_webapp.png)
+## Bill of Materials (BOM)
 
-## Compiling and Uploading Firmware using the Makefile
-### Linux
-Install the toolchain (GCC compiler, Python3, and rvprog):
-```
-sudo apt install build-essential libnewlib-dev gcc-riscv64-unknown-elf
-sudo apt install python3 python3-pip
-pip install rvprog
-```
+| Designator | Description / Value | Package / Footprint | Qty |
+|:---------- |:------------------- |:------------------- |:---:|
+| **U1** | CH32V003J4M6 (RISC-V MCU) | SOP-8 | 1 |
+| **U2** | DW01A (Battery Protection IC) | SOT-23-6 | 1 |
+| **U4** | AP2112K-3.3TRG1 (3.3V LDO Regulator) | SOT-23-5 | 1 |
+| **U5** | IP2312U_VSET (Li-ion Charger IC) | SOP-8-EP | 1 |
+| **U8** | 0.96" 128×64 I2C OLED (`SSD1306` / `SSD1315`) | 4-pin 2.54mm Module | 1 |
+| **Q1** | 8205A (Dual N-Channel MOSFET) | SOT-23-6 | 1 |
+| **Q2** | AO3400 (N-Channel MOSFET) | SOT-23-3 | 1 |
+| **USB1** | USB Type-C 6P Receptacle (`TYPE-C 6P(073)`) | SMD Type-C 6P | 1 |
+| **CN1** | 2-Pin Battery Connector (`BX-XH2.54-2PZZ`) | TH 2P 2.54mm | 1 |
+| **H7** | 3-Pin Programming Header (`PRG`) | TH 3P 2.54mm | 1 |
+| **BUZZER1** | 2.7 kHz Buzzer | TH BD9.0 P4.00 | 1 |
+| **SW1–SW5** | Tactile Push Buttons (`UP`, `DOWN`, `LEFT`, `RIGHT`, `ACT`) | SMD 6×6 mm (`SH-6X6X8H-TP`) | 5 |
+| **SW6** | Slide Switch (`OFF / ON`) | SMD `MK-12C02-G020` | 1 |
+| **L1** | 1 µH Power Inductor | SMD 4.4×4.2 mm | 1 |
+| **LED6** | Red SMD LED (`CHG`) | 0603 | 1 |
+| **LED7** | Blue SMD LED (`FULL`) | 0603 | 1 |
+| **R1, R2** | 5.1 kΩ | 0603 | 2 |
+| **R3, R11, R12, R13** | 100 Ω | 0603 | 4 |
+| **R4, R16** | 1 kΩ | 0603 | 2 |
+| **R5** | 8.2 kΩ | 0603 | 1 |
+| **R6** | 3.9 kΩ | 0603 | 1 |
+| **R7, R9** | 2 kΩ | 0603 | 2 |
+| **R8** | 20 kΩ | 0603 | 1 |
+| **R10** | 10 kΩ | 0603 | 1 |
+| **R14** | 51 kΩ | 0603 | 1 |
+| **R15** | 0.50 Ω (`0R50`) | 0603 | 1 |
+| **R17** | 2 Ω (`2R`) | 0603 | 1 |
+| **R19** | 270 kΩ (`ICHG = 500 mA`) | 0603 | 1 |
+| **C1, C2, C3** | 100 nF | 0603 | 3 |
+| **C11, C12** | 2.2 µF | 0603 | 2 |
+| **C5, C6, C7, C8, C9** | 10 µF | 1206 | 5 |
 
-Switch off the Game Console or remove the battery. Connect the Console via the 3-pin PROG header to the programming device. Open a terminal and navigate to the folder with the *makefile*. Run the following command to compile and upload:
-```
-make flash
-```
+---
 
-### Other Operating Systems
-Follow the instructions on [CNLohr's ch32v003fun page](https://github.com/cnlohr/ch32v003fun/wiki/Installation) to set up the toolchain on your respective operating system (for Windows, use WSL). Also, install [Python3](https://www.pythontutorial.net/getting-started/install-python/) and [rvprog](https://pypi.org/project/rvprog/). Compile and upload with "make flash". Note that I only have Debian-based Linux and have not tested it on other operating systems.
+## License & Credits
 
-## Compiling and Uploading Firmware using PlatformIO
-- Install [PlatformIO](https://platformio.org) and [platform-ch32v](https://github.com/Community-PIO-CH32V/platform-ch32v). Follow [these instructions](https://pio-ch32v.readthedocs.io/en/latest/installation.html) to do so. Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
-- Click on "Open Project" and select the firmware folder with the *platformio.ini* file.
-- Switch off the Game Console or remove the battery. Connect the WCH-LinkE to the board. Then click "Upload".
-
-## Uploading pre-compiled Firmware Binary
-WCH offers the free but closed-source software [WCH-LinkUtility](https://www.wch.cn/downloads/WCH-LinkUtility_ZIP.html) to upload the precompiled hex-file with Windows. Select the "WCH-LinkRV" mode in the software, open the *<firmware>.hex* file in the *bin* folder and upload it to the microcontroller.
-
-Alternatively, there is an open-source tool called [minichlink](https://github.com/cnlohr/ch32v003fun/tree/master/minichlink) developed by Charles Lohr (CNLohr). It can be used with Windows, Linux and Mac.
-
-If you have installed [Python3](https://www.pythontutorial.net/getting-started/install-python/) on your system, you can also use the platform-independent open-source command-line tool [rvprog](https://pypi.org/project/rvprog/) for uploading:
-```
-rvprog -f bin/<firmware>.bin
-```
-
-# Browser-based Simulation
-If you want to play the games in your web-browser, then take a look [here](https://v86-riscv.turret13.workers.dev/?build=gameconsole-tris).
-
-![GameConsole_emulation.png](documentation/GameConsole_emulation.png)
-
-# References, Links and Notes
-- [Game Console Flasher Web App](https://wagiminator.github.io/apps/gameconsole/)
-- [EasyEDA Design Files](https://oshwlab.com/wagiminator)
-- [MCU Templates](https://github.com/wagiminator/MCU-Templates)
-- [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
-- [DanielC: Tinyjoypad](https://www.tinyjoypad.com/)
-- [CNLohr: ch32003fun](https://github.com/cnlohr/ch32v003fun)
-- [WCH: CH32V003 datasheets](http://www.wch-ic.com/products/CH32V003.html)
-- [WCH: WCH-Link user manual](http://www.wch-ic.com/downloads/WCH-LinkUserManual_PDF.html)
-- [WCH: Official Store on AliExpress](https://wchofficialstore.aliexpress.com)
-- [Browser Emulation](https://v86-riscv.turret13.workers.dev/?build=gameconsole-tris)
-
-![GameConsole_pic2.jpg](https://raw.githubusercontent.com/wagiminator/CH32V003-GameConsole/main/documentation/GameConsole_pic2.jpg)
-
-# License
-
-![license.png](https://i.creativecommons.org/l/by-sa/3.0/88x31.png)
-
-This work is licensed under Creative Commons Attribution-ShareAlike 3.0 Unported License. 
-(http://creativecommons.org/licenses/by-sa/3.0/)
+- **Hardware Revision & Documentation**: Revised by **[dolce_st](https://github.com/imdolce)**, base document generated by **Google Gemini**.
+- **Original Project**: Based on **[CH32V003-GameConsole](https://github.com/wagiminator/CH32V003-GameConsole)** by **Stefan Wagner ([wagiminator](https://github.com/wagiminator))**.
+- **TinyJoypad Game Ports**: Original ATtiny85 games by **Daniel Champagne ([TinyJoypad](https://sites.google.com/view/arduino-collection))**, ported to CH32V003 by Stefan Wagner.
+- **Licenses**:
+  - Hardware design, CAD files, documentation, `calibrator`, and `tiny_conway`: **[Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)](https://creativecommons.org/licenses/by-sa/3.0/)**.
+  - TinyJoypad game ports (`tiny_arkanoid`, `tiny_invaders`, `tiny_lander`, `tiny_pacman`, `tiny_tris`): **[GNU General Public License v3.0 (GPL-3.0)](software/tiny_pacman/COPYING.txt)**.

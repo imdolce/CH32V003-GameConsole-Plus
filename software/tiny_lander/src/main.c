@@ -65,6 +65,7 @@ void SETNEXTLEVEL(uint8_t level, GAME *game);
 // ===================================================================================
 int main(void) {
   // Setup
+  DLY_ms(500);
   JOY_init();
   //JOY_OLED_fill(0x00);
 

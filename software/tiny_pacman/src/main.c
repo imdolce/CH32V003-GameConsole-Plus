@@ -71,6 +71,7 @@ uint8_t background(uint8_t x,uint8_t y);
 // ===================================================================================
 int main(void) {
   // Setup
+  DLY_ms(500);
   JOY_init();
 
   // Loop
