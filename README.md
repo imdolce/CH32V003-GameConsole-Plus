@@ -32,9 +32,9 @@ Revised from **[wagiminator/CH32V003-GameConsole](https://github.com/wagiminator
 
 ![CAD Shell Isometric View](media/cad-isometric-view.png)
 
-The custom 3D-printable enclosure is available in both [`cad/shell.step`](cad/shell.step) and [`cad/shell.stl`](cad/shell.stl).
+The custom 3D-printed enclosure is available in both [`cad/shell.step`](cad/shell.step) and [`cad/shell.stl`](cad/shell.stl).
 
-Use 2x M3x5mm screws to mount the board to the #d printed shell.
+Use 2x M3x5mm SHCS screws to mount the board to the 3D printed shell.
 
 ### Video Showcase
 
